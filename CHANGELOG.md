@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2](https://github.com/Coollision/map-history-card/compare/v1.0.1...v1.0.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** Update dependency maplibre-gl to v6.20.0 ([#25](https://github.com/Coollision/map-history-card/issues/25)) ([cd242ab](https://github.com/Coollision/map-history-card/commit/cd242abc94891e00d381490e75c73bac3500bfb3))
+* **deps:** update dependency puppeteer-core to v25.19.0 ([#24](https://github.com/Coollision/map-history-card/issues/24)) ([249e881](https://github.com/Coollision/map-history-card/commit/249e881d09e16df8d6b78e573f42696f99397027))
+* keep the period box and Refresh in view on phones ([b17ce26](https://github.com/Coollision/map-history-card/commit/b17ce268ca5f51ad07c107af64c068062c0ff84c))
+
 ## [1.0.1](https://github.com/Coollision/map-history-card/compare/v1.0.0...v1.0.1) (2026-11-17)
 
 
