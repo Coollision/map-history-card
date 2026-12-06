@@ -541,8 +541,11 @@ const STYLES = `
   .row[aria-checked="true"] .swatch { opacity: 1; }
   .empty { color: var(--secondary-text-color); font-size: var(--ha-font-size-s, 12px); padding: var(--ha-space-3, 12px); }
 
+  /* May shrink (and then scroll) once the list above has collapsed: as flex:none it
+     was pushed out of the panel's bottom and clipped, Refresh button included. */
   .range {
-    flex: none; margin-top: var(--ha-space-2, 8px); padding: var(--ha-space-3, 12px);
+    flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    margin-top: var(--ha-space-2, 8px); padding: var(--ha-space-3, 12px);
     border-radius: var(--ha-border-radius-lg, 12px); background: var(--ha-color-fill-neutral-quiet-resting, rgba(127,127,127,.12));
   }
   .range .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: var(--ha-space-2, 8px); }
@@ -678,9 +681,12 @@ class MapHistoryCard extends HTMLElement {
         this._map.resize();
         this._refit();
       }, 0);
-    } else if (this._maplibre) {
+    } else {
+      // Built before it was attached (HA sets hass first): the height measured then
+      // used top=0, which pushes the card's bottom (the period box) off-screen.
+      if (this._built) window.setTimeout(() => this._fitHeight(), 0);
       // Torn down while detached (see disconnectedCallback): build it again.
-      this._initMapWhenSized();
+      if (this._maplibre) this._initMapWhenSized();
     }
   }
 
@@ -925,6 +931,11 @@ class MapHistoryCard extends HTMLElement {
     $(".range-head").addEventListener("click", () => {
       const open = rangeEl.classList.toggle("open");
       $(".range-head").setAttribute("aria-expanded", String(open));
+      // On a phone the half sheet is often too short for the opened period: grow
+      // it to full so the dates and Refresh come into view instead of scrolling.
+      if (open && this._isPhone() && this._sheetState !== "full" && rangeEl.scrollHeight > rangeEl.clientHeight + 1) {
+        this._setSheetState("full");
+      }
     });
     // On a phone the period starts folded away and the sheet at half height.
     if (this._isPhone()) {
@@ -998,6 +1009,17 @@ class MapHistoryCard extends HTMLElement {
     if (window.ResizeObserver) {
       this._overviewObserver = new ResizeObserver(() => this._onOverviewResized());
       this._overviewObserver.observe(this._overviewEl);
+      // The sheet height is in px of the card, first measured when the card may still
+      // be detached (0 px) or not yet fitted to the viewport: re-snap whenever the
+      // card's height changes, so the sheet never ends up taller than the card.
+      let cardH = -1;
+      this._cardObserver = new ResizeObserver(() => {
+        const h = this._root.querySelector("ha-card").clientHeight;
+        if (h === cardH) return;
+        cardH = h;
+        if (this._isPhone() && h > 0) setState(this._sheetState);
+      });
+      this._cardObserver.observe(this._root.querySelector("ha-card"));
     }
   }
 
@@ -1264,6 +1286,8 @@ class MapHistoryCard extends HTMLElement {
       card.style.height = this._config.height + "px";
       return;
     }
+    // Detached, top reads 0; connectedCallback measures again once attached.
+    if (!this.isConnected) return;
     const top = this.getBoundingClientRect().top;
     const height = Math.max(420, Math.floor(window.innerHeight - top));
     if (card.style.height === height + "px") return;
