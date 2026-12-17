@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3](https://github.com/Coollision/map-history-card/compare/v1.0.2...v1.0.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** Update dependency maplibre-gl to v6.22.0 ([#27](https://github.com/Coollision/map-history-card/issues/27)) ([04197e4](https://github.com/Coollision/map-history-card/commit/04197e4a8125c355b21f0a7d74067920fa841986))
+* **deps:** update dependency puppeteer-core to v26 ([#28](https://github.com/Coollision/map-history-card/issues/28)) ([f20c814](https://github.com/Coollision/map-history-card/commit/f20c814a0ec9495b4eabfc28c26e906ad0dfdc87))
+
 ## [1.0.2](https://github.com/Coollision/map-history-card/compare/v1.0.1...v1.0.2) (2026-12-06)
 
 
